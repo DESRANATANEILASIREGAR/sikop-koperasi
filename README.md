@@ -47,3 +47,4 @@ Perlu Node.js 20 atau lebih baru.
    node scripts/buat-issue.js --jalankan # buat 7 label dan 10 issue
    ```
 4. Tiap anggota menambah temuan sendiri, lalu perbaiki satu issue per branch dan ajukan PR.
+# sikop-koperasi
