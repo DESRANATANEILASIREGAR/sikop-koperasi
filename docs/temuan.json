@@ -1,0 +1,82 @@
+[
+  {
+    "judul": "Anggota nonaktif masih bisa mengajukan pinjaman",
+    "jenis": "corrective", "prioritas": "high", "lokasi": "src/app.js: POST /api/pinjaman",
+    "deskripsi": "Aturan koperasi: hanya anggota aktif yang boleh meminjam. Endpoint pinjaman tidak memeriksa status anggota, jadi anggota yang sudah dinonaktifkan tetap mendapat pinjaman.",
+    "langkah": "1. POST /api/anggota {\"nama\":\"Pak Ali\"}\n2. POST /api/simpanan {\"anggota_id\":1,\"jenis\":\"pokok\",\"jumlah\":500000}\n3. PATCH /api/anggota/1/status {\"status\":\"nonaktif\"}\n4. POST /api/pinjaman {\"anggota_id\":1,\"pokok\":1000000,\"tenor\":3}",
+    "diharapkan": "Respons 422 dengan pesan anggota tidak aktif.",
+    "terjadi": "Respons 201 dan jadwal angsuran dibuat."
+  },
+  {
+    "judul": "Total angsuran tidak sama dengan pokok + bunga akibat pembulatan",
+    "jenis": "corrective", "prioritas": "high", "lokasi": "src/jadwal.js: buatJadwal",
+    "deskripsi": "Setiap angsuran dibulatkan dengan cara yang sama, padahal angsuran terakhir seharusnya menyesuaikan sisa agar total pembayaran tepat. Anggota membayar lebih sedikit dari kewajiban.",
+    "langkah": "1. Jalankan node -e \"const {buatJadwal:b}=require('./src/jadwal');const j=b(1000000,3,'2026-01-15');console.log(j.map(x=>x.jumlah),j.reduce((s,x)=>s+x.jumlah,0))\"",
+    "diharapkan": "Angsuran 343333, 343333, 343334 dengan total 1030000.",
+    "terjadi": "Angsuran 343333 ketiganya dengan total 1029999."
+  },
+  {
+    "judul": "Denda keterlambatan tidak dibatasi maksimum 20% dari angsuran",
+    "jenis": "corrective", "prioritas": "medium", "lokasi": "src/denda.js: hitungDenda",
+    "deskripsi": "Aturan menyebut denda maksimal 20% dari angsuran, tetapi kode tidak menerapkan batas itu sehingga denda bisa lebih besar daripada angsurannya sendiri.",
+    "langkah": "1. Jalankan node -e \"const {hitungDenda:d}=require('./src/denda');console.log(d(260000,'2026-01-01','2027-02-10'))\"",
+    "diharapkan": "Denda 52000 (20% dari 260000).",
+    "terjadi": "Denda 526500."
+  },
+  {
+    "judul": "Upgrade express dan hapus body-parser karena dependency usang",
+    "jenis": "adaptive", "prioritas": "medium", "lokasi": "package.json",
+    "deskripsi": "express 4.17.1 dan body-parser 1.19.0 sudah usang. npm audit melaporkan 8 kerentanan (3 low, 5 high). body-parser terpisah juga tidak perlu karena express sudah menyediakan express.json().",
+    "langkah": "1. npm install\n2. npm audit",
+    "diharapkan": "Dependency di versi aman dan npm audit tanpa kerentanan high.",
+    "terjadi": "npm audit melaporkan 8 kerentanan."
+  },
+  {
+    "judul": "Ganti moment.js yang berstatus maintenance dan berkerentanan",
+    "jenis": "adaptive", "prioritas": "low", "lokasi": "src/jadwal.js, src/denda.js, src/app.js; package.json",
+    "deskripsi": "moment 2.29.1 hanya menerima perbaikan keamanan, dan versi ini terkena path traversal pada moment.locale. Operasi tanggal yang dipakai (tambah bulan, selisih hari, format) bisa diganti Date bawaan atau date-fns.",
+    "langkah": "1. npm audit\n2. Cari penggunaan moment di src/",
+    "diharapkan": "Tanggal diproses tanpa moment dan perilaku jadwal serta denda tidak berubah (test tetap hijau).",
+    "terjadi": "Tiga file bergantung pada moment 2.29.1."
+  },
+  {
+    "judul": "Daftar anggota memakai query N+1 untuk total simpanan",
+    "jenis": "perfective", "prioritas": "medium", "lokasi": "src/app.js: GET /api/anggota",
+    "deskripsi": "Server menjalankan satu query total simpanan untuk setiap anggota di dalam loop, sehingga makin banyak anggota makin lambat.",
+    "langkah": "1. Daftarkan 100 anggota\n2. Buka GET /api/anggota dan hitung jumlah query",
+    "diharapkan": "Satu query dengan LEFT JOIN dan GROUP BY.",
+    "terjadi": "1 query daftar anggota + 1 query per anggota."
+  },
+  {
+    "judul": "Angka aturan koperasi tersebar di banyak file (magic number)",
+    "jenis": "perfective", "prioritas": "medium", "lokasi": "src/app.js (3x), src/jadwal.js (1%), src/denda.js (0,5%, 3 hari)",
+    "deskripsi": "Batas pinjaman, bunga, tarif denda, dan masa tenggang tertulis langsung di kode. Mengubah kebijakan koperasi berarti mencari angka di banyak file.",
+    "langkah": "",
+    "diharapkan": "Semua aturan ada di satu modul konfigurasi dengan nama yang jelas, perilaku tidak berubah.",
+    "terjadi": "Angka 3, 0.01, 0.005, dan 3 tertanam di tiga file."
+  },
+  {
+    "judul": "Pecah buatJadwal: nama variabel samar dan satu fungsi mengerjakan banyak hal",
+    "jenis": "perfective", "prioritas": "low", "lokasi": "src/jadwal.js: buatJadwal",
+    "deskripsi": "Parameter dan variabel bernama p, t, tgl, b, tot, a, r, d, j sehingga sulit dibaca. Satu fungsi menghitung bunga, nominal angsuran, dan tanggal sekaligus.",
+    "langkah": "",
+    "diharapkan": "Fungsi kecil terpisah (hitungBunga, hitungAngsuran, tanggalJatuhTempo) dengan nama jelas, test tetap hijau.",
+    "terjadi": "Satu fungsi dengan nama variabel satu huruf."
+  },
+  {
+    "judul": "Pencarian anggota rentan SQL injection",
+    "jenis": "preventive", "prioritas": "high", "lokasi": "src/app.js: GET /api/anggota/cari",
+    "deskripsi": "Parameter nama disambung langsung ke string SQL sehingga penyerang bisa mengubah query dan membaca seluruh data anggota.",
+    "langkah": "1. Daftarkan satu anggota\n2. Buka /api/anggota/cari?nama=zzz' OR 1=1 --",
+    "diharapkan": "Hasil kosong karena tidak ada nama yang cocok.",
+    "terjadi": "Seluruh anggota dikembalikan."
+  },
+  {
+    "judul": "Tambah validasi nominal: simpanan dan pinjaman negatif atau bukan angka diterima",
+    "jenis": "preventive", "prioritas": "high", "lokasi": "src/app.js: POST /api/simpanan dan POST /api/pinjaman",
+    "deskripsi": "Validasi hanya memeriksa nilai tidak kosong. Setoran bernilai negatif diterima dan mengurangi total simpanan, sehingga bisa dipakai memanipulasi saldo.",
+    "langkah": "1. POST /api/simpanan {\"anggota_id\":1,\"jenis\":\"sukarela\",\"jumlah\":-300000}",
+    "diharapkan": "Respons 400 karena jumlah harus bilangan bulat positif.",
+    "terjadi": "Respons 201 dan total simpanan berkurang."
+  }
+]

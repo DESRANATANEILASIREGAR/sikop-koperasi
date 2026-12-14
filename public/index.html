@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIKOP Koperasi</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:600px;margin:24px auto;padding:0 16px;color:#1b2430}
+h1{color:#1f2a6b;font-size:22px}
+input,select,button{font:inherit;padding:8px 10px;margin:4px 4px 4px 0}
+button{cursor:pointer}
+table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid #dde2ea;padding:6px;text-align:left}
+</style>
+</head>
+<body>
+<h1>SIKOP Koperasi</h1>
+<input id="nama" placeholder="Nama anggota"><button id="tambah">Daftarkan</button><br>
+<select id="agt"></select>
+<select id="jenis"><option>pokok</option><option>wajib</option><option>sukarela</option></select>
+<input id="jml" type="number" placeholder="Jumlah"><button id="setor">Setor</button>
+<table><thead><tr><th>Nomor</th><th>Nama</th><th>Status</th><th>Simpanan</th></tr></thead><tbody id="tb"></tbody></table>
+<script>
+var $ = function (i) { return document.getElementById(i); };
+function kirim(m, u, d) {
+  return fetch(u, { method: m, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }).then(muat);
+}
+function muat() {
+  return fetch('/api/anggota').then(function (r) { return r.json(); }).then(function (rows) {
+    $('tb').textContent = ''; $('agt').textContent = '';
+    rows.forEach(function (r) {
+      var tr = document.createElement('tr');
+      [r.nomor, r.nama, r.status, 'Rp' + r.total_simpanan].forEach(function (v) {
+        var td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
+      });
+      $('tb').appendChild(tr);
+      var o = document.createElement('option'); o.value = r.id; o.textContent = r.nama; $('agt').appendChild(o);
+    });
+  });
+}
+$('tambah').onclick = function () { kirim('POST', '/api/anggota', { nama: $('nama').value }); $('nama').value = ''; };
+$('setor').onclick = function () { kirim('POST', '/api/simpanan', { anggota_id: Number($('agt').value), jenis: $('jenis').value, jumlah: Number($('jml').value) }); };
+muat();
+</script>
+</body>
+</html>
