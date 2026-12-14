@@ -5,41 +5,103 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SIKOP Koperasi</title>
 <style>
-body{font-family:system-ui,sans-serif;max-width:600px;margin:24px auto;padding:0 16px;color:#1b2430}
-h1{color:#1f2a6b;font-size:22px}
-input,select,button{font:inherit;padding:8px 10px;margin:4px 4px 4px 0}
-button{cursor:pointer}
-table{border-collapse:collapse;width:100%}
-td,th{border-bottom:1px solid #dde2ea;padding:6px;text-align:left}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:#f1f5f4;color:#17262b;font-size:15px}
+header{background:#0f5c55;color:#fff;padding:14px 24px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:20px}
+header span{color:#cfe6e2;font-size:14px}
+main{padding:20px 24px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:16px}
+.isi{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}
+.forms{display:grid;gap:16px}
+.card{background:#fff;border:1px solid #e0e9e7;border-radius:10px;padding:16px}
+.stat span{display:block;font-size:13px;color:#5d7075}
+.stat strong{font-size:24px;color:#0f5c55}
+h2{margin:0 0 8px;font-size:16px}
+label{display:block;font-size:13px;color:#5d7075;margin:8px 0 4px}
+input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid #cdd9d7;border-radius:6px;background:#fff}
+input:focus,select:focus{outline:2px solid #1d8a7e;border-color:transparent}
+button{width:100%;margin-top:12px;font:inherit;font-weight:600;padding:9px;border:0;border-radius:6px;background:#0f5c55;color:#fff;cursor:pointer}
+button:hover{background:#0b4943}
+.tabel{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid #e6eeec}
+th{font-size:13px;color:#5d7075;background:#f6f9f8}
+td:last-child,th:last-child{text-align:right}
+.badge{padding:3px 10px;border-radius:999px;font-size:13px;background:#dcf2e6;color:#17663c}
+.badge.nonaktif{background:#fbe3e3;color:#a12b2b}
+.kosong{text-align:center!important;color:#7b8d91;padding:40px 8px}
+@media(max-width:800px){.isi{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<h1>SIKOP Koperasi</h1>
-<input id="nama" placeholder="Nama anggota"><button id="tambah">Daftarkan</button><br>
-<select id="agt"></select>
-<select id="jenis"><option>pokok</option><option>wajib</option><option>sukarela</option></select>
-<input id="jml" type="number" placeholder="Jumlah"><button id="setor">Setor</button>
-<table><thead><tr><th>Nomor</th><th>Nama</th><th>Status</th><th>Simpanan</th></tr></thead><tbody id="tb"></tbody></table>
+<header><h1>SIKOP Koperasi</h1><span>Sistem manajemen anggota dan simpanan</span></header>
+<main>
+  <section class="stats">
+    <div class="card stat"><span>Jumlah anggota</span><strong id="jmlAgt">0</strong></div>
+    <div class="card stat"><span>Anggota aktif</span><strong id="jmlAktif">0</strong></div>
+    <div class="card stat"><span>Total simpanan</span><strong id="totSimpan">Rp0</strong></div>
+  </section>
+  <div class="isi">
+    <section class="forms">
+      <div class="card">
+        <h2>Daftar anggota baru</h2>
+        <label for="nama">Nama anggota</label>
+        <input id="nama" placeholder="Contoh: Pak Ali">
+        <button id="tambah">Daftarkan</button>
+      </div>
+      <div class="card">
+        <h2>Setor simpanan</h2>
+        <label for="agt">Anggota</label>
+        <select id="agt"></select>
+        <label for="jenis">Jenis simpanan</label>
+        <select id="jenis"><option>pokok</option><option>wajib</option><option>sukarela</option></select>
+        <label for="jml">Jumlah (Rp)</label>
+        <input id="jml" type="number" placeholder="500000">
+        <button id="setor">Setor</button>
+      </div>
+    </section>
+    <section class="card tabel">
+      <h2>Daftar anggota</h2>
+      <table><thead><tr><th>Nomor</th><th>Nama</th><th>Status</th><th>Simpanan</th></tr></thead><tbody id="tb"></tbody></table>
+    </section>
+  </div>
+</main>
 <script>
 var $ = function (i) { return document.getElementById(i); };
+function rupiah(n) { return 'Rp' + Number(n).toLocaleString('id-ID'); }
 function kirim(m, u, d) {
   return fetch(u, { method: m, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }).then(muat);
 }
+function sel(tr, teks) {
+  var td = document.createElement('td'); td.textContent = teks; tr.appendChild(td); return td;
+}
 function muat() {
   return fetch('/api/anggota').then(function (r) { return r.json(); }).then(function (rows) {
+    var dipilih = $('agt').value;
+    var total = 0;
     $('tb').textContent = ''; $('agt').textContent = '';
     rows.forEach(function (r) {
+      total += r.total_simpanan;
       var tr = document.createElement('tr');
-      [r.nomor, r.nama, r.status, 'Rp' + r.total_simpanan].forEach(function (v) {
-        var td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
-      });
+      sel(tr, r.nomor); sel(tr, r.nama);
+      var b = document.createElement('span'); b.className = 'badge ' + r.status; b.textContent = r.status;
+      sel(tr, '').appendChild(b);
+      sel(tr, rupiah(r.total_simpanan));
       $('tb').appendChild(tr);
-      var o = document.createElement('option'); o.value = r.id; o.textContent = r.nama; $('agt').appendChild(o);
+      var o = document.createElement('option'); o.value = r.id; o.textContent = r.nomor + ' - ' + r.nama; $('agt').appendChild(o);
     });
+    if (dipilih) $('agt').value = dipilih;
+    if (!rows.length) {
+      var tr = document.createElement('tr'); var td = sel(tr, 'Belum ada anggota'); td.colSpan = 4; td.className = 'kosong'; $('tb').appendChild(tr);
+    }
+    $('jmlAgt').textContent = rows.length;
+    $('jmlAktif').textContent = rows.filter(function (r) { return r.status === 'aktif'; }).length;
+    $('totSimpan').textContent = rupiah(total);
   });
 }
 $('tambah').onclick = function () { kirim('POST', '/api/anggota', { nama: $('nama').value }); $('nama').value = ''; };
-$('setor').onclick = function () { kirim('POST', '/api/simpanan', { anggota_id: Number($('agt').value), jenis: $('jenis').value, jumlah: Number($('jml').value) }); };
+$('setor').onclick = function () { kirim('POST', '/api/simpanan', { anggota_id: Number($('agt').value), jenis: $('jenis').value, jumlah: Number($('jml').value) }); $('jml').value = ''; };
 muat();
 </script>
 </body>
