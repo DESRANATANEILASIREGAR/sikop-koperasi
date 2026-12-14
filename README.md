@@ -36,15 +36,4 @@ Perlu Node.js 20 atau lebih baru.
 | GET | /api/pinjaman/:id | pinjaman beserta jadwal angsuran |
 | POST | /api/angsuran/bayar | `{pinjaman_id, ke, tanggal?}` bayar angsuran, hitung denda |
 
-## Alur UAS
-
-1. Salin repo ini ke akun kelompok, tambahkan `madasepandri` sebagai collaborator.
-2. Aktifkan branch protection pada `main` (wajib PR + CI hijau).
-3. Audit kode bersama, catat temuan sebagai issue. Daftar awal ada di [`docs/KUNCI-TEMUAN.md`](docs/KUNCI-TEMUAN.md) dan bisa dibuat otomatis:
-   ```bash
-   gh auth login
-   node scripts/buat-issue.js            # lihat dulu (dry run)
-   node scripts/buat-issue.js --jalankan # buat 7 label dan 10 issue
-   ```
-4. Tiap anggota menambah temuan sendiri, lalu perbaiki satu issue per branch dan ajukan PR.
 # sikop-koperasi
