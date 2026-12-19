@@ -74,6 +74,10 @@ app.post('/api/pinjaman', (req, res) => {
   if (!anggota) {
     return res.status(404).json({ error: 'Anggota tidak ditemukan' });
   }
+  // Issue 1: hanya anggota aktif yang boleh meminjam
+  if (anggota.status !== 'aktif') {
+    return res.status(422).json({ error: 'Anggota tidak aktif' });
+  }
   if (!pokok || !tenor) {
     return res.status(400).json({ error: 'pokok dan tenor wajib diisi' });
   }
