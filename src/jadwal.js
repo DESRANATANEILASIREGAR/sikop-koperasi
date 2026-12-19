@@ -1,4 +1,3 @@
-const js = require('@eslint/js');
 const moment = require('moment');
 
 // Jadwal angsuran: bunga flat 1% per bulan dari pokok.
@@ -10,7 +9,6 @@ function buatJadwal(p, t, tgl) {
   const r = [];
   for (let i = 1; i <= t; i++) {
     const d = moment(tgl).add(i, 'months').format('YYYY-MM-DD');
-    js
     const j = i === t ? Math.round(tot) - a * (t - 1) : a;
     r.push({ ke: i, jatuh_tempo: d, jumlah: j });
   }
