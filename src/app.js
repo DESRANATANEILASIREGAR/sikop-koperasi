@@ -1,12 +1,11 @@
 const express = require('express');
-const bodyParser = require('body-parser');
 const moment = require('moment');
 const db = require('./db');
 const { buatJadwal } = require('./jadwal');
 const { hitungDenda } = require('./denda');
 
 const app = express();
-app.use(bodyParser.json());
+app.use(express.json());
 app.use(express.static('public'));
 
 // Daftarkan anggota baru
