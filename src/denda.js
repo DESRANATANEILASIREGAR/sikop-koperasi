@@ -1,3 +1,9 @@
+const {
+  TARIF_DENDA_HARIAN,
+  MASA_TENGGANG_HARI,
+  MAKS_DENDA_PERSEN,
+} = require('./config');
+
 const moment = require('moment');
 
 // Denda keterlambatan:
@@ -6,8 +12,10 @@ const moment = require('moment');
 // - Maksimum denda 20% dari angsuran
 function hitungDenda(jumlah, jatuhTempo, tanggalBayar) {
   const hari = moment(tanggalBayar).diff(moment(jatuhTempo), 'days');
-  if (hari <= 3) return 0;
-  return Math.round(jumlah * 0.005 * hari);
+  if (hari <= MASA_TENGGANG_HARI) return 0;
+  return Math.min(
+    Math.round(jumlah * TARIF_DENDA_HARIAN * hari),
+    Math.round(jumlah * MAKS_DENDA_PERSEN)
+  );
 }
-
 module.exports = { hitungDenda };

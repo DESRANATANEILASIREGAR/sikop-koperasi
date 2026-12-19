@@ -1,3 +1,4 @@
+const { BATAS_PINJAMAN_SIMPANAN } = require('./config');
 const express = require('express');
 const bodyParser = require('body-parser');
 const moment = require('moment');
@@ -85,9 +86,11 @@ app.post('/api/pinjaman', (req, res) => {
   const total = db
     .prepare('SELECT COALESCE(SUM(jumlah), 0) AS t FROM simpanan WHERE anggota_id = ?')
     .get(anggota_id).t;
-  if (pokok > total * 3) {
-    return res.status(422).json({ error: 'Pinjaman melebihi 3x total simpanan' });
-  }
+    if (pokok > total * BATAS_PINJAMAN_SIMPANAN) {
+      return res.status(422).json({
+        error: `Pinjaman melebihi ${BATAS_PINJAMAN_SIMPANAN}x total simpanan`,
+      });
+    }
 
   const tanggal = moment().format('YYYY-MM-DD');
   const info = db
