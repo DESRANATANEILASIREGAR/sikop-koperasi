@@ -1,5 +1,4 @@
 const express = require('express');
-const moment = require('moment');
 const db = require('./db');
 const { buatJadwal } = require('./jadwal');
 const { hitungDenda } = require('./denda');
@@ -56,7 +55,7 @@ app.post('/api/simpanan', (req, res) => {
   if (!anggota_id || !['pokok', 'wajib', 'sukarela'].includes(jenis) || !jumlah) {
     return res.status(400).json({ error: 'anggota_id, jenis, dan jumlah wajib diisi' });
   }
-  const tanggal = moment().format('YYYY-MM-DD');
+  const tanggal = new Date().toISOString().slice(0, 10);
   db.prepare('INSERT INTO simpanan (anggota_id, jenis, jumlah, tanggal) VALUES (?, ?, ?, ?)').run(
     anggota_id,
     jenis,
@@ -88,7 +87,7 @@ app.post('/api/pinjaman', (req, res) => {
     return res.status(422).json({ error: 'Pinjaman melebihi 3x total simpanan' });
   }
 
-  const tanggal = moment().format('YYYY-MM-DD');
+  const tanggal = new Date().toISOString().slice(0, 10);
   const info = db
     .prepare('INSERT INTO pinjaman (anggota_id, pokok, tenor, tanggal) VALUES (?, ?, ?, ?)')
     .run(anggota_id, pokok, tenor, tanggal);
@@ -123,7 +122,7 @@ app.post('/api/angsuran/bayar', (req, res) => {
   if (a.dibayar) {
     return res.status(409).json({ error: 'Angsuran sudah dibayar' });
   }
-  const tgl = tanggal || moment().format('YYYY-MM-DD');
+  const tgl = tanggal || new Date().toISOString().slice(0, 10);
   const denda = hitungDenda(a.jumlah, a.jatuh_tempo, tgl);
   db.prepare('UPDATE angsuran SET dibayar = ?, denda = ? WHERE id = ?').run(tgl, denda, a.id);
   res.json({ ke, jumlah: a.jumlah, denda, total_bayar: a.jumlah + denda });

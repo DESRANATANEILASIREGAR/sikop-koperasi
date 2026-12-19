@@ -1,5 +1,3 @@
-const moment = require('moment');
-
 // Jadwal angsuran: bunga flat 1% per bulan dari pokok.
 // Angsuran = (pokok + total bunga) / tenor. Angsuran terakhir menyesuaikan sisa pembulatan.
 function buatJadwal(p, t, tgl) {
@@ -8,8 +6,10 @@ function buatJadwal(p, t, tgl) {
   const a = Math.round(tot / t);
   const r = [];
   for (let i = 1; i <= t; i++) {
-    const d = moment(tgl).add(i, 'months').format('YYYY-MM-DD');
-    const j = a;
+    const base = new Date(tgl + 'T00:00:00Z');
+    base.setUTCMonth(base.getUTCMonth() + i);
+    const d = base.toISOString().slice(0, 10);
+    const j = i === t ? Math.round(tot) - a * (t - 1) : a;
     r.push({ ke: i, jatuh_tempo: d, jumlah: j });
   }
   return r;
