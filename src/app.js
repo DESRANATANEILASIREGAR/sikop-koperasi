@@ -104,6 +104,12 @@ app.post('/api/simpanan', (req, res) => {
     jenis,
     jumlah,
     tanggal
+  );
+  res.status(201).json({
+    anggota_id,
+    jenis,
+    jumlah,
+    tanggal,
   });
 });
 
