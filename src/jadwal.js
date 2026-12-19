@@ -1,9 +1,10 @@
+const { BUNGA_FLAT_BULANAN } = require('./config');
 const moment = require('moment');
 
 // Jadwal angsuran: bunga flat 1% per bulan dari pokok.
 // Angsuran = (pokok + total bunga) / tenor. Angsuran terakhir menyesuaikan sisa pembulatan.
 function buatJadwal(p, t, tgl) {
-  const b = p * 0.01 * t;
+  const b = p * BUNGA_FLAT_BULANAN * t;
   const tot = p + b;
   const a = Math.round(tot / t);
   const r = [];
