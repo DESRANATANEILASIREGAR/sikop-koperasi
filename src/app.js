@@ -1,11 +1,12 @@
 const express = require('express');
+const bodyParser = require('body-parser');
 const moment = require('moment');
 const db = require('./db');
 const { buatJadwal } = require('./jadwal');
 const { hitungDenda } = require('./denda');
 
 const app = express();
-app.use(express.json());
+app.use(bodyParser.json());
 app.use(express.static('public'));
 
 // Daftarkan anggota baru
@@ -53,8 +54,14 @@ app.patch('/api/anggota/:id/status', (req, res) => {
 // Setoran simpanan (pokok / wajib / sukarela)
 app.post('/api/simpanan', (req, res) => {
   const { anggota_id, jenis, jumlah } = req.body;
-  if (!anggota_id || !['pokok', 'wajib', 'sukarela'].includes(jenis) || !jumlah) {
-    return res.status(400).json({ error: 'anggota_id, jenis, dan jumlah wajib diisi' });
+  // Issue 10: jumlah harus bilangan bulat positif
+  if (
+    !anggota_id ||
+    !['pokok', 'wajib', 'sukarela'].includes(jenis) ||
+    !Number.isInteger(jumlah) ||
+    jumlah <= 0
+  ) {
+    return res.status(400).json({ error: 'jumlah harus bilangan bulat positif' });
   }
   const tanggal = moment().format('YYYY-MM-DD');
   db.prepare('INSERT INTO simpanan (anggota_id, jenis, jumlah, tanggal) VALUES (?, ?, ?, ?)').run(
@@ -77,8 +84,9 @@ app.post('/api/pinjaman', (req, res) => {
   if (anggota.status !== 'aktif') {
     return res.status(422).json({ error: 'Anggota tidak aktif' });
   }
-  if (!pokok || !tenor) {
-    return res.status(400).json({ error: 'pokok dan tenor wajib diisi' });
+  // Issue 10: pokok dan tenor harus bilangan bulat positif
+  if (!Number.isInteger(pokok) || pokok <= 0 || !Number.isInteger(tenor) || tenor <= 0) {
+    return res.status(400).json({ error: 'pokok dan tenor harus bilangan bulat positif' });
   }
 
   const total = db
