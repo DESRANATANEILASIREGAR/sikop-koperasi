@@ -1,6 +1,5 @@
 
 const express = require('express');
-const moment = require('moment');
 const db = require('./db');
 const { buatJadwal } = require('./jadwal');
 const { hitungDenda } = require('./denda');
@@ -99,18 +98,18 @@ app.post('/api/simpanan', (req, res) => {
       error: 'anggota_id, jenis, dan jumlah wajib diisi'
     });
   }
-
-  const tanggal = moment().format('YYYY-MM-DD');
-
-  db.prepare(
-    'INSERT INTO simpanan (anggota_id, jenis, jumlah, tanggal) VALUES (?, ?, ?, ?)'
-  ).run(anggota_id, jenis, jumlah, tanggal);
-
-  res.status(201).json({
+  const tanggal = new Date().toISOString().slice(0, 10);
+  db.prepare('INSERT INTO simpanan (anggota_id, jenis, jumlah, tanggal) VALUES (?, ?, ?, ?)').run(
     anggota_id,
     jenis,
     jumlah,
     tanggal
+  );
+  res.status(201).json({
+    anggota_id,
+    jenis,
+    jumlah,
+    tanggal,
   });
 });
 
@@ -153,8 +152,7 @@ app.post('/api/pinjaman', (req, res) => {
     });
   }
 
-  const tanggal = moment().format('YYYY-MM-DD');
-
+  const tanggal = new Date().toISOString().slice(0, 10);
   const info = db
     .prepare(
       'INSERT INTO pinjaman (anggota_id, pokok, tenor, tanggal) VALUES (?, ?, ?, ?)'
@@ -220,8 +218,7 @@ app.post('/api/angsuran/bayar', (req, res) => {
       error: 'Angsuran sudah dibayar'
     });
   }
-
-  const tgl = tanggal || moment().format('YYYY-MM-DD');
+  const tgl = tanggal || new Date().toISOString().slice(0, 10);
   const denda = hitungDenda(a.jumlah, a.jatuh_tempo, tgl);
 
   db.prepare(
