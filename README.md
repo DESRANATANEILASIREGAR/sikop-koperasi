@@ -13,7 +13,7 @@ npm test           # test otomatis (node:test)
 npm run lint       # ESLint
 ```
 
-Perlu Node.js 20 atau lebih baru.
+Perlu Node.js 22 atau lebih baru.
 
 ## Aturan koperasi
 
