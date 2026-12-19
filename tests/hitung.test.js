@@ -23,3 +23,7 @@ test('denda: tidak ada denda dalam masa tenggang 3 hari', () => {
 test('denda: 0,5% per hari jika telat lebih dari 3 hari', () => {
   assert.strictEqual(hitungDenda(260000, '2026-02-15', '2026-02-25'), 13000);
 });
+
+test('denda: maksimum 20% dari angsuran', () => {
+  assert.strictEqual(hitungDenda(260000, '2026-01-01', '2027-02-10'), 52000);
+});

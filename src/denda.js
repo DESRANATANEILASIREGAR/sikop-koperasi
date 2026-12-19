@@ -7,7 +7,7 @@ const moment = require('moment');
 function hitungDenda(jumlah, jatuhTempo, tanggalBayar) {
   const hari = moment(tanggalBayar).diff(moment(jatuhTempo), 'days');
   if (hari <= 3) return 0;
-  return Math.round(jumlah * 0.005 * hari);
+  return Math.min(Math.round(jumlah * 0.005 * hari), Math.round(jumlah * 0.2));
 }
 
 module.exports = { hitungDenda };
