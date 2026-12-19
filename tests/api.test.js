@@ -78,3 +78,22 @@ test('pinjaman dengan tenor negatif ditolak', async () => {
   assert.strictEqual(r.status, 400);
 });
 
+test('pokok pinjaman negatif atau bukan bilangan bulat ditolak', async () => {
+  const a = await kirim('POST', '/api/anggota', { nama: 'Pak Budi' });
+
+  await kirim('POST', '/api/simpanan', {
+    anggota_id: a.data.id,
+    jenis: 'pokok',
+    jumlah: 500000
+  });
+
+  for (const pokok of [-100000, 0, 1.5, 'abc']) {
+    const r = await kirim('POST', '/api/pinjaman', {
+      anggota_id: a.data.id,
+      pokok,
+      tenor: 3
+    });
+
+    assert.strictEqual(r.status, 400);
+  }
+});
