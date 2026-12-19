@@ -55,3 +55,11 @@ test('daftar anggota menyertakan total simpanan', async () => {
   assert.strictEqual(r.status, 200);
   assert.ok(r.data.every((x) => typeof x.total_simpanan === 'number'));
 });
+test('anggota nonaktif tidak boleh meminjam', async () => {
+  const a = await kirim('POST', '/api/anggota', { nama: 'Pak Ali' });
+  await kirim('POST', '/api/simpanan', { anggota_id: a.data.id, jenis: 'pokok', jumlah: 500000 });
+  await kirim('PATCH', `/api/anggota/${a.data.id}/status`, { status: 'nonaktif' });
+  const r = await kirim('POST', '/api/pinjaman', { anggota_id: a.data.id, pokok: 1000000, tenor: 3 });
+  assert.strictEqual(r.status, 422);
+});
+
