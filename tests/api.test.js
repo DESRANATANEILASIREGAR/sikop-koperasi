@@ -62,4 +62,10 @@ test('anggota nonaktif tidak boleh meminjam', async () => {
   const r = await kirim('POST', '/api/pinjaman', { anggota_id: a.data.id, pokok: 1000000, tenor: 3 });
   assert.strictEqual(r.status, 422);
 });
+test('pencarian anggota tidak rentan SQL injection', async () => {
+  await kirim('POST', '/api/anggota', { nama: 'Pak Budi' });
+  const r = await kirim('GET', '/api/anggota/cari?nama=' + encodeURIComponent("zzz' OR 1=1 --"));
+  assert.strictEqual(r.status, 200);
+  assert.strictEqual(r.data.length, 0);
+});
 
