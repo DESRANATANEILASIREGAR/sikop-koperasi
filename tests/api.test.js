@@ -55,3 +55,31 @@ test('daftar anggota menyertakan total simpanan', async () => {
   assert.strictEqual(r.status, 200);
   assert.ok(r.data.every((x) => typeof x.total_simpanan === 'number'));
 });
+test('anggota nonaktif tidak boleh meminjam', async () => {
+  const a = await kirim('POST', '/api/anggota', { nama: 'Pak Ali' });
+  await kirim('POST', '/api/simpanan', { anggota_id: a.data.id, jenis: 'pokok', jumlah: 500000 });
+  await kirim('PATCH', `/api/anggota/${a.data.id}/status`, { status: 'nonaktif' });
+  const r = await kirim('POST', '/api/pinjaman', { anggota_id: a.data.id, pokok: 1000000, tenor: 3 });
+  assert.strictEqual(r.status, 422);
+});
+test('pencarian anggota tidak rentan SQL injection', async () => {
+  await kirim('POST', '/api/anggota', { nama: 'Pak Budi' });
+  const r = await kirim('GET', '/api/anggota/cari?nama=' + encodeURIComponent("zzz' OR 1=1 --"));
+  assert.strictEqual(r.status, 200);
+  assert.strictEqual(r.data.length, 0);
+});
+test('simpanan negatif atau bukan bilangan bulat ditolak', async () => {
+  const a = await kirim('POST', '/api/anggota', { nama: 'Bu Rina' });
+  for (const jumlah of [-300000, 0, 1.5]) {
+    const r = await kirim('POST', '/api/simpanan', { anggota_id: a.data.id, jenis: 'sukarela', jumlah });
+    assert.strictEqual(r.status, 400);
+  }
+});
+
+test('pinjaman dengan tenor negatif ditolak', async () => {
+  const a = await kirim('POST', '/api/anggota', { nama: 'Pak Dedi' });
+  await kirim('POST', '/api/simpanan', { anggota_id: a.data.id, jenis: 'pokok', jumlah: 500000 });
+  const r = await kirim('POST', '/api/pinjaman', { anggota_id: a.data.id, pokok: 1000, tenor: -3 });
+  assert.strictEqual(r.status, 400);
+});
+

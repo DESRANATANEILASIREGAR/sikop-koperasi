@@ -1,5 +1,3 @@
-const moment = require('moment');
-
 const BUNGA_BULANAN = 0.01;
 
 function hitungTotalBunga(pokok, tenor) {
@@ -18,7 +16,9 @@ function hitungJumlahAngsuran(angsuranBulanan, totalPinjaman, tenor, ke) {
 }
 
 function hitungJatuhTempo(tanggalMulai, ke) {
-  return moment(tanggalMulai).add(ke, 'months').format('YYYY-MM-DD');
+  const base = new Date(tanggalMulai + 'T00:00:00Z');
+  base.setUTCMonth(base.getUTCMonth() + ke);
+  return base.toISOString().slice(0, 10);
 }
 
 // Jadwal angsuran: bunga flat 1% per bulan dari pokok.
