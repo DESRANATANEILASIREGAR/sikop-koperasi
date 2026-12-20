@@ -8,10 +8,7 @@ function hitungDenda(jumlah, jatuhTempo, tanggalBayar) {
     (new Date(tanggalBayar + 'T00:00:00Z') - new Date(jatuhTempo + 'T00:00:00Z')) / msPerHari
   );
   if (hari <= 3) return 0;
-  return Math.min(
-    Math.round(jumlah * 0.005 * hari),
-    Math.round(jumlah * 0.2)
-  );
+  return Math.min(Math.round(jumlah * 0.005 * hari), Math.round(jumlah * 0.2));
 }
 
 module.exports = { hitungDenda };
