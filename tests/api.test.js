@@ -68,4 +68,18 @@ test('pencarian anggota tidak rentan SQL injection', async () => {
   assert.strictEqual(r.status, 200);
   assert.strictEqual(r.data.length, 0);
 });
+test('simpanan negatif atau bukan bilangan bulat ditolak', async () => {
+  const a = await kirim('POST', '/api/anggota', { nama: 'Bu Rina' });
+  for (const jumlah of [-300000, 0, 1.5]) {
+    const r = await kirim('POST', '/api/simpanan', { anggota_id: a.data.id, jenis: 'sukarela', jumlah });
+    assert.strictEqual(r.status, 400);
+  }
+});
+
+test('pinjaman dengan tenor negatif ditolak', async () => {
+  const a = await kirim('POST', '/api/anggota', { nama: 'Pak Dedi' });
+  await kirim('POST', '/api/simpanan', { anggota_id: a.data.id, jenis: 'pokok', jumlah: 500000 });
+  const r = await kirim('POST', '/api/pinjaman', { anggota_id: a.data.id, pokok: 1000, tenor: -3 });
+  assert.strictEqual(r.status, 400);
+});
 

@@ -1,4 +1,3 @@
-
 const express = require('express');
 const db = require('./db');
 const { buatJadwal } = require('./jadwal');
@@ -89,13 +88,15 @@ app.patch('/api/anggota/:id/status', (req, res) => {
 app.post('/api/simpanan', (req, res) => {
   const { anggota_id, jenis, jumlah } = req.body;
 
+  // Issue 10: jumlah harus bilangan bulat positif
   if (
     !anggota_id ||
     !['pokok', 'wajib', 'sukarela'].includes(jenis) ||
-    !jumlah
+    !Number.isInteger(jumlah) ||
+    jumlah <= 0
   ) {
     return res.status(400).json({
-      error: 'anggota_id, jenis, dan jumlah wajib diisi'
+      error: 'jumlah harus bilangan bulat positif'
     });
   }
   const tanggal = new Date().toISOString().slice(0, 10);
@@ -134,9 +135,15 @@ app.post('/api/pinjaman', (req, res) => {
     });
   }
 
-  if (!pokok || !tenor) {
+  // Issue 10: pokok dan tenor harus bilangan bulat positif
+  if (
+    !Number.isInteger(pokok) ||
+    pokok <= 0 ||
+    !Number.isInteger(tenor) ||
+    tenor <= 0
+  ) {
     return res.status(400).json({
-      error: 'pokok dan tenor wajib diisi'
+      error: 'pokok dan tenor harus bilangan bulat positif'
     });
   }
 
