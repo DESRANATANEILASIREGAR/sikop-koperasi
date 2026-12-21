@@ -1,14 +1,12 @@
 
 const express = require('express');
-const bodyParser = require('body-parser');
-const moment = require('moment');
 const db = require('./db');
 const { buatJadwal } = require('./jadwal');
 const { hitungDenda } = require('./denda');
 
 const app = express();
 
-app.use(bodyParser.json());
+app.use(express.json());
 app.use(express.static('public'));
 
 // Daftarkan anggota baru
@@ -37,7 +35,7 @@ app.post('/api/anggota', (req, res) => {
 });
 
 // Daftar anggota beserta total simpanan
-// Perbaikan: menggunakan JOIN untuk menghindari N+1 Query
+// Perbaikan: menggunakan LEFT JOIN untuk menghindari N+1 Query
 app.get('/api/anggota', (req, res) => {
   const rows = db
     .prepare(
@@ -55,6 +53,7 @@ app.get('/api/anggota', (req, res) => {
 });
 
 // Cari anggota berdasarkan nama
+// Perbaikan: menggunakan parameter SQL untuk mencegah SQL Injection
 app.get('/api/anggota/cari', (req, res) => {
   const nama = req.query.nama || '';
 
@@ -90,23 +89,19 @@ app.patch('/api/anggota/:id/status', (req, res) => {
 app.post('/api/simpanan', (req, res) => {
   const { anggota_id, jenis, jumlah } = req.body;
 
+  // Issue 10: jumlah harus bilangan bulat positif
   if (
     !anggota_id ||
     !['pokok', 'wajib', 'sukarela'].includes(jenis) ||
-    !jumlah
+    !Number.isInteger(jumlah) ||
+    jumlah <= 0
   ) {
     return res.status(400).json({
-      error: 'anggota_id, jenis, dan jumlah wajib diisi'
+      error: 'jumlah harus bilangan bulat positif'
     });
   }
-
-  const tanggal = moment().format('YYYY-MM-DD');
-
-  db.prepare(
-    'INSERT INTO simpanan (anggota_id, jenis, jumlah, tanggal) VALUES (?, ?, ?, ?)'
-  ).run(anggota_id, jenis, jumlah, tanggal);
-
-  res.status(201).json({
+  const tanggal = new Date().toISOString().slice(0, 10);
+  db.prepare('INSERT INTO simpanan (anggota_id, jenis, jumlah, tanggal) VALUES (?, ?, ?, ?)').run(
     anggota_id,
     jenis,
     jumlah,
@@ -146,8 +141,7 @@ app.post('/api/pinjaman', (req, res) => {
     });
   }
 
-  const tanggal = moment().format('YYYY-MM-DD');
-
+  const tanggal = new Date().toISOString().slice(0, 10);
   const info = db
     .prepare(
       'INSERT INTO pinjaman (anggota_id, pokok, tenor, tanggal) VALUES (?, ?, ?, ?)'
@@ -213,8 +207,8 @@ app.post('/api/angsuran/bayar', (req, res) => {
       error: 'Angsuran sudah dibayar'
     });
   }
-
-  const tgl = tanggal || moment().format('YYYY-MM-DD');
+  
+const tgl = tanggal || new Date().toISOString().slice(0, 10);
   const denda = hitungDenda(a.jumlah, a.jatuh_tempo, tgl);
 
   db.prepare(
