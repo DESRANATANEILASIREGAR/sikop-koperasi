@@ -122,12 +122,18 @@ app.post('/api/pinjaman', (req, res) => {
       error: 'Anggota tidak ditemukan'
     });
   }
+  if (anggota.status !== 'aktif') {
+  return res.status(422).json({ error: 'Anggota tidak aktif' });
+}
 
   if (!pokok || !tenor) {
     return res.status(400).json({
       error: 'pokok dan tenor wajib diisi'
     });
   }
+  if (!Number.isInteger(tenor) || tenor <= 0) {
+  return res.status(400).json({ error: 'tenor harus bilangan bulat positif' });
+}
 
   const total = db
     .prepare(
