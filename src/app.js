@@ -1,3 +1,4 @@
+
 const express = require('express');
 const db = require('./db');
 const { buatJadwal } = require('./jadwal');
@@ -105,12 +106,6 @@ app.post('/api/simpanan', (req, res) => {
     jenis,
     jumlah,
     tanggal
-  );
-  res.status(201).json({
-    anggota_id,
-    jenis,
-    jumlah,
-    tanggal,
   });
 });
 
@@ -128,22 +123,9 @@ app.post('/api/pinjaman', (req, res) => {
     });
   }
 
-  // Hanya anggota aktif yang boleh meminjam
-  if (anggota.status !== 'aktif') {
-    return res.status(422).json({
-      error: 'Anggota tidak aktif'
-    });
-  }
-
-  // Issue 10: pokok dan tenor harus bilangan bulat positif
-  if (
-    !Number.isInteger(pokok) ||
-    pokok <= 0 ||
-    !Number.isInteger(tenor) ||
-    tenor <= 0
-  ) {
+  if (!pokok || !tenor) {
     return res.status(400).json({
-      error: 'pokok dan tenor harus bilangan bulat positif'
+      error: 'pokok dan tenor wajib diisi'
     });
   }
 
@@ -225,7 +207,8 @@ app.post('/api/angsuran/bayar', (req, res) => {
       error: 'Angsuran sudah dibayar'
     });
   }
-  const tgl = tanggal || new Date().toISOString().slice(0, 10);
+  
+const tgl = tanggal || new Date().toISOString().slice(0, 10);
   const denda = hitungDenda(a.jumlah, a.jatuh_tempo, tgl);
 
   db.prepare(
