@@ -101,12 +101,13 @@ app.post('/api/simpanan', (req, res) => {
     });
   }
   const tanggal = new Date().toISOString().slice(0, 10);
-  db.prepare('INSERT INTO simpanan (anggota_id, jenis, jumlah, tanggal) VALUES (?, ?, ?, ?)').run(
-    anggota_id,
-    jenis,
-    jumlah,
-    tanggal
-  });
+ db.prepare('INSERT INTO simpanan (anggota_id, jenis, jumlah, tanggal) VALUES (?, ?, ?, ?)').run(
+  anggota_id,
+  jenis,
+  jumlah,
+  tanggal,
+);
+res.status(201).json({ anggota_id, jenis, jumlah, tanggal });
 });
 
 // Ajukan pinjaman: maksimal 3x total simpanan
